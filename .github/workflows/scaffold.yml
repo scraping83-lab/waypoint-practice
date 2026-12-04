@@ -21,18 +21,18 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            const body = github.event.issue.body || "";
+            const body = context.payload.issue.body || "";
             const field = (id) => (body.match(new RegExp("### " + id + "[^\\n]*\\n\\n([^\\n]*)")) || [])[1]?.trim();
             const name = field("Route name");
             const distance = field("Distance in miles");
             const gain = field("Elevation gain in feet");
             const difficulty = field("Difficulty");
             if (!name || !distance || !gain || !difficulty) {
-              await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body: "Route request incomplete: I need a name, distance, gain and difficulty before I can open a branch." });
+              await github.rest.issues.createComment({ ...context.repo, issue_number: context.payload.issue.number, body: "Route request incomplete: I need a name, distance, gain and difficulty before I can open a branch." });
               return;
             }
             const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-            const branch = `route/${slug}-${context.issue.number}`;
+            const branch = `route/${slug}-${context.payload.issue.number}`;
             const path = `routes/${slug}.json`;
             const stub = JSON.stringify({ name, distanceMi: Number(distance), gainFt: Number(gain), difficulty }, null, 2) + "\n";
             const head = await github.rest.git.getRef({ ...context.repo, ref: "heads/main" });
@@ -40,15 +40,15 @@ jobs:
             const tree = await github.rest.git.createTree({ ...context.repo, base_tree: head.data.object.sha, tree: [{ path, mode: "100644", type: "blob", sha: blob.data.sha }] });
             const commit = await github.rest.git.createCommit({ ...context.repo, message: `Add the ${name} route stub`, tree: tree.data.sha, parents: [head.data.object.sha] });
             await github.rest.git.createRef({ ...context.repo, ref: `refs/heads/${branch}`, sha: commit.data.sha });
-            const pr = await github.rest.pulls.create({ ...context.repo, title: `Add route: ${name}`, head: branch, base: "main", draft: true, body: `Generated from #${context.issue.number}.\n\nCloses #${context.issue.number}` });
+            const pr = await github.rest.pulls.create({ ...context.repo, title: `Add route: ${name}`, head: branch, base: "main", draft: true, body: `Generated from #${context.payload.issue.number}.\n\nCloses #${context.payload.issue.number}` });
             await github.rest.issues.addLabels({ ...context.repo, issue_number: pr.data.number, labels: [difficulty] });
-            await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body: `Draft pull request #${pr.data.number} is ready on \`${branch}\`. Fill in the route details and mark it ready for review.` });
+            await github.rest.issues.createComment({ ...context.repo, issue_number: context.payload.issue.number, body: `Draft pull request #${pr.data.number} is ready on \`${branch}\`. Fill in the route details and mark it ready for review.` });
       - name: Report failures on the issue
         if: failure()
         uses: actions/github-script@v8
         with:
           script: |
-            await github.rest.issues.createComment({ ...context.repo, issue_number: context.issue.number, body: "Scaffolding failed; check the Actions log." });
+            await github.rest.issues.createComment({ ...context.repo, issue_number: context.payload.issue.number, body: "Scaffolding failed; check the Actions log." });
 
   ship:
     if: github.event_name == 'pull_request' && github.event.pull_request.merged == true && startsWith(github.event.pull_request.head.ref, 'route/')
@@ -58,8 +58,8 @@ jobs:
         uses: actions/github-script@v8
         with:
           script: |
-            const match = github.event.pull_request.body?.match(/Closes #(\d+)/);
+            const match = context.payload.pull_request.body?.match(/Closes #(\d+)/);
             if (!match) return;
             const n = Number(match[1]);
-            await github.rest.issues.createComment({ ...context.repo, issue_number: n, body: `Shipped in #${context.issue.number}.` });
+            await github.rest.issues.createComment({ ...context.repo, issue_number: n, body: `Shipped in #${context.payload.pull_request.number}.` });
             await github.rest.issues.update({ ...context.repo, issue_number: n, state: "closed" });

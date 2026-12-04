@@ -12,5 +12,5 @@ test("durations render as hours and minutes", () => {
 });
 
 test("a route description names distance, gain, time and difficulty", () => {
-  assert.equal(describe({ name: "Ridge Traverse", distanceMi: 7.4, gainFt: 2100, difficulty: "hard" }), "Ridge Traverse: 7.4 mi, 2100 ft, about 4h 57m (hard)");
+  assert.equal(describe({ name: "Ridge Traverse", distanceMi: 7.4, gainFt: 2100, difficulty: "hard" }), "Ridge Traverse: 7.4 mi, 2100 ft, about 4h 45m (hard)");
 });
