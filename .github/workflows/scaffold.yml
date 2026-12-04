@@ -39,7 +39,11 @@ jobs:
             const blob = await github.rest.git.createBlob({ ...context.repo, content: stub });
             const tree = await github.rest.git.createTree({ ...context.repo, base_tree: head.data.object.sha, tree: [{ path, mode: "100644", type: "blob", sha: blob.data.sha }] });
             const commit = await github.rest.git.createCommit({ ...context.repo, message: `Add the ${name} route stub`, tree: tree.data.sha, parents: [head.data.object.sha] });
-            await github.rest.git.createRef({ ...context.repo, ref: `refs/heads/${branch}`, sha: commit.data.sha });
+            try {
+              await github.rest.git.createRef({ ...context.repo, ref: `refs/heads/${branch}`, sha: commit.data.sha });
+            } catch (e) {
+              if (e.status !== 422) throw e; // the branch already exists from an earlier attempt
+            }
             const pr = await github.rest.pulls.create({ ...context.repo, title: `Add route: ${name}`, head: branch, base: "main", draft: true, body: `Generated from #${context.payload.issue.number}.\n\nCloses #${context.payload.issue.number}` });
             await github.rest.issues.addLabels({ ...context.repo, issue_number: pr.data.number, labels: [difficulty] });
             await github.rest.issues.createComment({ ...context.repo, issue_number: context.payload.issue.number, body: `Draft pull request #${pr.data.number} is ready on \`${branch}\`. Fill in the route details and mark it ready for review.` });
