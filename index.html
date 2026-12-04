@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Waypoint · hiking club routes</title>
+  <style>
+    body { font-family: -apple-system, system-ui, sans-serif; max-width: 720px; margin: 2rem auto; padding: 0 1rem; color: #1a202c; line-height: 1.5; }
+    h1 { font-size: 1.6rem; } h1 small { color: #718096; font-weight: normal; font-size: 1rem; }
+    table { border-collapse: collapse; width: 100%; margin-top: 1rem; }
+    th, td { text-align: left; padding: .5rem .6rem; border-bottom: 1px solid #e2e8f0; }
+    th { font-size: .8rem; text-transform: uppercase; letter-spacing: .04em; color: #718096; }
+    .tag { display: inline-block; font-size: .75rem; padding: .1rem .5rem; border-radius: 999px; background: #edf2f7; }
+    footer { margin-top: 2rem; font-size: .85rem; color: #718096; }
+  </style>
+</head>
+<body>
+  <h1>Waypoint <small>hiking club routes</small></h1>
+  <p>Estimates use Naismith's rule: 30 minutes per mile plus 30 minutes per 1,000 ft of gain. Request a new route with the <em>Route request</em> issue form.</p>
+  <table>
+    <thead><tr><th>Route</th><th>Distance</th><th>Gain</th><th>Estimate</th><th>Difficulty</th></tr></thead>
+    <tbody id="routes"><tr><td colspan="5">Loading routes…</td></tr></tbody>
+  </table>
+  <footer>Data: <code>routes/routes.json</code> in this repository.</footer>
+  <script>
+    // Same rule as src/plan.js.
+    function estimateMinutes(r) { return Math.round(r.distanceMi * 30 + (r.gainFt / 1000) * 30); }
+    function formatDuration(m) { const h = Math.floor(m / 60), mm = m % 60; return h ? `${h}h ${String(mm).padStart(2, "0")}m` : `${mm}m`; }
+
+    fetch("routes/routes.json")
+      .then((res) => res.json())
+      .then((routes) => {
+        document.getElementById("routes").innerHTML = routes.map((r) => `
+          <tr><td>${r.name}</td><td>${r.distanceMi} mi</td><td>${r.gainFt} ft</td><td>${formatDuration(estimateMinutes(r))}</td><td><span class="tag">${r.difficulty}</span></td></tr>`).join("");
+      })
+      .catch(() => { document.getElementById("routes").innerHTML = '<tr><td colspan="5">Could not load routes.</td></tr>'; });
+  </script>
+</body>
+</html>
