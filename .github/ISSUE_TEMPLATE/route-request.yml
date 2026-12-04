@@ -1,0 +1,37 @@
+name: Route request
+description: Ask for a new route to be added to the club's route list.
+title: "Add route: "
+labels: ["route-request"]
+body:
+  - type: input
+    id: name
+    attributes:
+      label: Route name
+      description: The name the club uses for this route.
+      placeholder: Broken Arrow
+    validations:
+      required: true
+  - type: input
+    id: distance
+    attributes:
+      label: Distance in miles
+      placeholder: "5.2"
+    validations:
+      required: true
+  - type: input
+    id: gain
+    attributes:
+      label: Elevation gain in feet
+      placeholder: "2100"
+    validations:
+      required: true
+  - type: dropdown
+    id: difficulty
+    attributes:
+      label: Difficulty
+      options:
+        - easy
+        - moderate
+        - hard
+    validations:
+      required: true

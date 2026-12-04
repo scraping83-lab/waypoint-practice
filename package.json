@@ -1,0 +1,10 @@
+{
+  "name": "waypoint",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Route planning for a hiking club: estimated time from distance and elevation.",
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}
